@@ -7,12 +7,13 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from time import sleep
 
-from fire_starter import StdApp, function_logger
 from python.services.investing_transactions_processor import InvestingTransactionsProcessor
 from python.services.std_dbconn import get_database_connection
 from python.services.std_report import StdReport
 from python.services.version import get_version
 from schedule import every, idle_seconds, run_pending
+
+from fire_starter import StdApp, function_logger
 
 
 # ======================================================================================================================

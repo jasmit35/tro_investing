@@ -7,17 +7,27 @@ from dataclasses import dataclass
 
 from fire_starter import function_logger, getLogger
 
+# ======================================================================================================================
+
 
 @dataclass
 class Account:
-    _account_id: int = 0
-    _account_name: str = None
-    _account_type: str = "unknown"
+    _account_id: int
+    _account_name: str
+    _account_type: str
+
+    def __init__(self, account_id=0, account_name="", account_type="unknown"):
+        self._account_id = account_id
+        self._account_name = account_name
+        self._account_type = account_type
+
+
+# ======================================================================================================================
 
 
 class Accounts:
-    _logger: any = None
-    _database_connection: any = None
+    _logger: any
+    _database_connection: any
 
     # ------------------------------------------------------------------------------------------------------------------
     def __init__(self, database_connection: any):
@@ -34,6 +44,7 @@ class Accounts:
     def __repr__(self):
         return "Accounts"
 
+    @function_logger
     # ----------------------------------------------------------------------
     def get_by_name(self, account_name: str, insert_missing: bool = False) -> Account:
         sql = "SELECT * FROM tro.accounts WHERE account_name = %s"
@@ -45,7 +56,7 @@ class Accounts:
         the_account = (
             None
             if results is None
-            else Account(_account_id=results[0], _account_name=results[1], _account_type=results[2])
+            else Account(account_id=results[0], account_name=results[1], account_type=results[2])
         )
 
         if the_account is None and insert_missing is True:

@@ -37,6 +37,7 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 [tool.mypy]
 strict = true
 python-version = "3.14"
+path = ["fire_starter", "tro_investing"]
 
 [tool.pytest.ini_options]
 testpaths = ["test"]

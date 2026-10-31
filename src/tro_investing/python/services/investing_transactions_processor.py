@@ -12,12 +12,13 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
-from fire_starter import function_logger
 from psycopg import connect
 from python.models.database.accounts import Accounts
 from python.models.database.categories import Categories
 from python.models.database.invest_trans import InvestTran, InvestTrans
 from python.models.database.securites import Securities
+
+from fire_starter import function_logger
 
 
 # ======================================================================
@@ -117,14 +118,13 @@ class InvestingTransactionsProcessor:
         Use pandas to clean the data before processing
         """
         # Drop the last 4 rows
-        dataframe = dataframe.iloc[:-4]
+        #  dataframe = dataframe.iloc[:-4]
 
-        #  Drop all rows and columns that are completely empty
-        dataframe = dataframe.dropna(axis=0, how="all")
-        dataframe = dataframe.dropna(axis=1, how="all")
+        #  current_num_columns = len(dataframe.columns)
+        #  print(f"The DataFrame currently has {current_num_columns} columns.")
 
-        #  Assign the desired column names
-        dataframe.columns = [
+        new_column_names_proposed = [
+            "NoName",
             "Date",
             "Account",
             "Action",
@@ -139,6 +139,15 @@ class InvestingTransactionsProcessor:
             "Invested",
             "cash+invested",
         ]
+
+        #  print(f"The proposed list of new names has {len(new_column_names_proposed)} elements.")
+
+        #  Assign the desired column names
+        dataframe.columns = new_column_names_proposed
+
+        #  Drop all rows and columns that are completely empty
+        #  dataframe = dataframe.dropna(axis=0, how="all")
+        #  dataframe = dataframe.dropna(axis=1, how="all")
 
         #  Drop the rows that don't have an action since they are not transactions.
         dataframe.dropna(subset=["Action"], inplace=True)
@@ -188,9 +197,9 @@ class InvestingTransactionsProcessor:
             nt = InvestTran()
 
             #  Get the values for the foreign keys
-            nt.account_fk = self._accounts.get_by_name(row.Account, True)._account_id
-            nt.security_fk = self._securities.get_by_name(row.Security, True)._security_id
-            nt.category_fk = self._categories.get_by_name(row.Category, True)._category_id
+            nt.account_fk = self._accounts.get_by_name(row.Account, False)._account_id
+            nt.security_fk = self._securities.get_by_name(row.Security, False)._security_id
+            nt.category_fk = self._categories.get_by_name(row.Category, False)._category_id
 
             #  Set the remaining values for the transaction record.
             nt.transaction_date = row.Date

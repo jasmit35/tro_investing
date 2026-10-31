@@ -16,6 +16,15 @@ class Security:
     _security_type: str
     _security_class: str
 
+    def __init__(
+        self, security_id=None, security_name="", security_symbol="", security_type="Unknown", security_class="Unknown"
+    ):
+        self._security_id = security_id
+        self._security_name = security_name
+        self._security_symbol = security_symbol
+        self._security_type = security_type
+        self._security_class = security_class
+
 
 # ======================================================================================================================
 class Securities:
@@ -34,11 +43,11 @@ class Securities:
                 None
                 if results is None
                 else Security(
-                    _security_id=results[0],
-                    _security_name=results[1],
-                    _security_symbol=results[2],
-                    _security_type=results[3],
-                    _security_class=results[4],
+                    security_id=results[0],
+                    security_name=results[1],
+                    security_symbol=results[2],
+                    security_type=results[3],
+                    security_class=results[4],
                 )
             )
 
@@ -72,6 +81,6 @@ class Securities:
             security = self.get_by_name(security_name)
             if security is None:
                 new_security_names.append(security_name)
-                self.insert(Security(_security_name=security_name))
+                self.insert(Security(security_name=security_name))
 
         return new_security_names

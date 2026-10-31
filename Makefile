@@ -1,17 +1,23 @@
 ################################################################################
 #  Setup
-include env
+include makefile_env
 
 #-------------------------------------------------------------------------------
 
-lint: ## Run ruff to lint the code
-	uv run ruff format
-	uv run mypy src/
+fix: ## Run ruff to fix the code
+	uv run ruff check --fix
 
 #-------------------------------------------------------------------------------
 
 format: ## Run ruff to format the code
-	uv run ruff check --fix
+	uv run ruff format
+
+#-------------------------------------------------------------------------------
+
+lint: ## Run ruff to lint the code
+	uv run ruff check src tests
+	uv run ruff format --check src tests
+	uv run mypy src/
 
 #-------------------------------------------------------------------------------
 
@@ -26,24 +32,7 @@ integration-test: ## Run the integration test
 	uv run pytest \
 	tests/unit tests/integration
 
-#-------------------------------------------------------------------------------
-
-.PHONY: clean
-clean: ## Clean up from the last app run before the next
-	- rm /mnt/nfs_storage/${ENVIRONMENT}/tro_investing/logs/*.log
-#
-	- rm /mnt/nfs_storage/${ENVIRONMENT}/tro_investing/reports/*.rpt
-#  @rm src/${app_name}/logs/*.log
-#  @rm src/${app_name}/reports/*.rpt
-#  @mv src/${app_name)/stage/*.xlsx.bkp src/${app_name)/stage/*.xlsx
 --------------------: ## ----------------------------------
-
-setup: ## Set up the pre-commit environment
-	uv sync
-	uv run pre-commit install
-
---------------------: ## ----------------------------------
-
 
 .PHONY: build-image
 build-image: ## Build the Docker image
@@ -58,10 +47,29 @@ build-image: ## Build the Docker image
 
 #-------------------------------------------------------------------------------
 
+.PHONY: clean
+clean: ## Clean up from the last app run before the next
+	- rm /mnt/nfs_storage/${ENVIRONMENT}/tro_investing/logs/*.log
+#
+	- rm /mnt/nfs_storage/${ENVIRONMENT}/tro_investing/reports/*.rpt
+#  @rm src/${app_name}/logs/*.log
+#  @rm src/${app_name}/reports/*.rpt
+#  @mv src/${app_name)/stage/*.xlsx.bkp src/${app_name)/stage/*.xlsx
+
+#-------------------------------------------------------------------------------
+
 .PHONY: start-service
 start-service: ## Start a service on the swarm cluster using the image
 	@echo "🚀  Starting the service ..."
 	ansible-playbook -i ansible/inventory/test_swarm.yaml ansible/playbooks/start_$(ENVIRONMENT)_service.yaml
+
+--------------------: ## ----------------------------------
+
+setup: ## Set up the pre-commit environment
+	uv sync
+	uv run pre-commit install
+
+--------------------: ## ----------------------------------
 
 ################################################################################
 
@@ -87,16 +95,6 @@ test: ## Test the code with pytest
 	@echo "🚀 Testing code: Running pytest"
 	@uv run python -m pytest --cov --cov-config=pyproject.toml --cov-report=xml
 
-.PHONY: build-wheel
-build-wheel: clean-build ## Build wheel file
-	@echo "🚀 Creating wheel file"
-	@uvx --from build pyproject-build --installer uv
-
-.PHONY: clean-build
-clean-build: ## Clean up any crap from previous builds
-	@echo "🚀 Removing any crap from previous builds..."
-	@uv run python -c "import shutil; import os; shutil.rmtree('dist') if os.path.exists('dist') else None"
-
 .PHONY: publish
 publish: # Publish a release to PyPI.
 	@echo "🚀 Publishing: Dry run."
@@ -106,10 +104,6 @@ publish: # Publish a release to PyPI.
 
 #  .PHONY: build-and-publish
 #  build-and-publish: build publish ## Build and publish.
-
-.PHONY: docs-test
-docs-test: ## Test if documentation can be built without warnings or errors
-	@uv run mkdocs build -s
 
 .PHONY: docs
 docs: ## Build and serve the documentation
