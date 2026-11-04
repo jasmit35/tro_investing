@@ -1,7 +1,9 @@
 #  This file is used to set environment variables for the Makefile
 
+hosts = enki
+
 app_name = "tro_investing"
-app_version = "v26.1.0.0.4"
+app_version = "26.1.0.0.5"
 
 #  Don't change these unless you know what you're doing
 app_home = "/opt/app/$(app_name)"

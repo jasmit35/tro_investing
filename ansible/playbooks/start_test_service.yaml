@@ -25,6 +25,6 @@
 
 
 #  Example:
-#  ansible-playbook playbooks/start_test_service.yaml
+#  ansible-playbook ansible/playbooks/start_test_service.yaml
 
 ...

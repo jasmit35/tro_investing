@@ -1,6 +1,6 @@
 ################################################################################
 #  Setup
-include makefile_env
+include Makefile_env
 
 #-------------------------------------------------------------------------------
 
@@ -61,7 +61,7 @@ clean: ## Clean up from the last app run before the next
 .PHONY: start-service
 start-service: ## Start a service on the swarm cluster using the image
 	@echo "🚀  Starting the service ..."
-	ansible-playbook -i ansible/inventory/test_swarm.yaml ansible/playbooks/start_$(ENVIRONMENT)_service.yaml
+	ansible-playbook ansible/playbooks/start_$(ENVIRONMENT)_service.yaml
 
 --------------------: ## ----------------------------------
 
@@ -125,6 +125,14 @@ dr-status:
 .PHONY: dr-push-image
 dr-push-image:
 	docker push jasmit/troloadtrans:${app_version}
+
+################################################################################
+
+.PHONY: deploy-to-test
+deploy-to-test:  ## deploy to test
+	@echo "🚀  Deploying tro_investing to test environment..."
+	ansible-playbook ansible/playbooks/deploy_me.yaml -e HOSTS=${hosts} \
+	-e ENV=test -e APP_VERSION=${app_version}
 
 ################################################################################
 

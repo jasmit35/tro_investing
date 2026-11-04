@@ -43,17 +43,18 @@ exit
 Make sure the database is available.
 
 ```
-psql -d test -U tro
+psql -h meraki -d test -U tro
 \q
 ```
 [Re]Create the new tables.
 
 ```
 cd /Users/jeff/devl/other_computer_projects/tro/src/models/ddl
-psql -U tro -d test
+psql -h meraki -U tro -d test
 \i accounts.sql
 \i securities.sql
 \i categories.sql
+\i transactions.sql
 \i invest_trans.sql
 
 \dt tro.*
@@ -82,9 +83,9 @@ make clean
 
 ### Double check version number settings
 
-```
+```bash
 cd /Users/jeff/devl/other_computer_projects/tro_investing
-vi env
+vi Makefile_env
 vi src/tro_investing/python/services/version.py
 vi pyproject.toml
 vi ansible/playbooks/start_test_service.yaml
@@ -92,7 +93,7 @@ vi ansible/playbooks/start_prod_service.yaml
 ```
 ### Check the image
 
-Make sure the desired version of the image in available on Docker Hub.
+Make sure the desired version of the image is available on Docker Hub.
 
 * Start Docker Desktop.
 * If the desired version is available, skip to the next step

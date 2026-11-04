@@ -1,17 +1,10 @@
 # TRO Investing - Bugs and Enhancements
 
 ## Bugs
-* The "make clean" command is not working when you switch environments.
-
-
 
 ## Enhancements
 
 * Add cleanup of old logs and reports to the project code and the Makefile.
-* Switch the execution interval and total times to be configurable in the .env file.
-* Processing files in message on report... add 'on host <hostname>'
-* Add the VI packeage to the image.
-
 
 * Cut down the number of places needed to set the application version. (Currently at least 5)
     * env
@@ -21,7 +14,6 @@
     * start_prod_service.yaml
 
 
-* If the database connection fails, Bail out immediatly with a helpful message.
 * Consolidate the three configuration files into one.
 
 
@@ -48,29 +40,30 @@
 * Enhance the "As Of Balances script" to display the security names and totals.
 * Add the actual starting balances to the invest_trans table.
 
-### v26.1.0.0.3
 
+### v26.1.0.0.3
 
 * The failed insert exception was not caught or reported.
 * The insert function for new categories is failing (missing DEFAULT keyword).
 * Log a message if their are no new accounts, securities or categoris.
 
 
-### v26.1.0.0.4: (in progress)
-
-
-
-#### Coded, still testing (Not Commited)
-
-
-#### Commited to  GIT
+### v26.1.0.0.4: (testing)
 
 * Config.py needs to pull ENVIRONMENT before it can proceed to Pydantic configuration.
 * The bind mountpoints need to be consistent across all environments.
 * Move the configuration setting to a single source of truth. A file in the etc directory.
 
 
-#### Working
+### 26.1.0.0.5
 
+## Bugs
+* The "make clean" command is not working when you switch environments.
 
-#### Completed
+## Enhancements
+* Switch the execution interval and total times to be configurable in the .env file.
+* Processing files in message on report... add 'on host <hostname>'
+* Add the VI packeage to the image.
+* Redesign how the service is configured (again). Pass the parameters from the Makefile/playbook so that they can be changed withour rebuilding the container.
+* Switch the execution interval and total times to be configurable in the .env file.
+* If the database connection fails, Bail out immediatly with a helpful message.
