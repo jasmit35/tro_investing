@@ -1,27 +1,37 @@
 ################################################################################
-#  Setup
+#  Varables needed by the Makefile (me)
 include Makefile_env
 
-#-------------------------------------------------------------------------------
+.DEFAULT_GOAL := help
+.PHONY: *
 
-fix: ## Run ruff to fix the code
+#========================================================================================================================
+
+help:
+	@uv run --no-sync python -c "import re; \
+	[[print(f'\033[36m{m[0]:<20}\033[0m {m[1]}') for m in re.findall(r'^([a-zA-Z_-]+):.*?## (.*)$$', open(makefile).read(), re.M)] for makefile in ('$(MAKEFILE_LIST)').strip().split()]"
+
+#========================================================================================================================
+
+start-service: ## Start our service on the cluster
+	@echo "🚀  Starting the service ..."
+	@ansible-playbook ansible/playbooks/start_service.yaml
+
+#========================================================================================================================
+#  This section is for handling the Python coding
+
+code-fix: ## Run ruff to fix the code
 	uv run ruff check --fix
 
-#-------------------------------------------------------------------------------
-
-format: ## Run ruff to format the code
+code-format: ## Run ruff to format the code
 	uv run ruff format
 
-#-------------------------------------------------------------------------------
-
-lint: ## Run ruff to lint the code
+code-lint: ## Run ruff to lint the code
 	uv run ruff check src tests
 	uv run ruff format --check src tests
 	uv run mypy src/
 
-#-------------------------------------------------------------------------------
-
-unit-test: ## Run the unit test
+test-unit: ## Run the unit test
 	@echo "🚀 Testing code..."
 	uv run pytest --cov=my_package \
 	--cov-report=term-missing tests/unit
@@ -32,9 +42,8 @@ integration-test: ## Run the integration test
 	uv run pytest \
 	tests/unit tests/integration
 
---------------------: ## ----------------------------------
+#-------------------------------------------------------------------------------
 
-.PHONY: build-image
 build-image: ## Build the Docker image
 	@echo "🚀  Building our docker image..."
 	@export DOCKER_BUILDKIT=1
@@ -58,18 +67,10 @@ clean: ## Clean up from the last app run before the next
 
 #-------------------------------------------------------------------------------
 
-.PHONY: start-service
-start-service: ## Start a service on the swarm cluster using the image
-	@echo "🚀  Starting the service ..."
-	ansible-playbook ansible/playbooks/start_$(ENVIRONMENT)_service.yaml
-
---------------------: ## ----------------------------------
-
-setup: ## Set up the pre-commit environment
+pre-commit-setup: ## Set up the pre-commit environment
 	uv sync
 	uv run pre-commit install
 
---------------------: ## ----------------------------------
 
 ################################################################################
 
@@ -135,10 +136,3 @@ deploy-to-test:  ## deploy to test
 	-e ENV=test -e APP_VERSION=${app_version}
 
 ################################################################################
-
-.PHONY: help
-help:
-	@uv run --no-sync python -c "import re; \
-	[[print(f'\033[36m{m[0]:<20}\033[0m {m[1]}') for m in re.findall(r'^([a-zA-Z_-]+):.*?## (.*)$$', open(makefile).read(), re.M)] for makefile in ('$(MAKEFILE_LIST)').strip().split()]"
-
-.DEFAULT_GOAL := help

@@ -7,11 +7,11 @@
 * Add cleanup of old logs and reports to the project code and the Makefile.
 
 * Cut down the number of places needed to set the application version. (Currently at least 5)
-    * env
-    * version.py
-    * pyproject.toml
-    * start_test_service.yaml
-    * start_prod_service.yaml
+    - env
+    - version.py
+    - pyproject.toml
+    - start_test_service.yaml
+    - start_prod_service.yaml
 
 
 * Consolidate the three configuration files into one.

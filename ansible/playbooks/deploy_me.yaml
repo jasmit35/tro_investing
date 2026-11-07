@@ -6,36 +6,37 @@
   hosts: "{{ HOSTS }}"
 
   vars:
-    app_home: "/Users/appowner/{{ ENV }}/other_computer_projects/tro_investing"
     app_src:  "/Users/jeff/devl/other_computer_projects/tro_investing"
-    APP_DEST: "/Users/appowner/{{ ENV }}/other_computer_projects/tro_investing"
-
+    app_home: "/Users/appowner/{{ ENV }}/other_computer_projects/tro_investing"
 
   tasks:
 
-    - name: Ensure all the necessary directories exist
+    - name: All the necessary directories exist
       ansible.builtin.file:
         path: "{{ item }}"
         state: directory
       loop:
-        - /Users/appowner/{{ ENV }}/
-        - /Users/appowner/{{ ENV }}/other_computer_projects/
         - "{{ app_home }}"
 
     - name: Copy unmodified files
       ansible.builtin.copy:
-        src: "{{ item.src }}"
-        dest: "{{ item.dest }}"
+        src: "{{ app_src }}/{{ item.src }}"
+        dest: "{{ app_home }}/{{ item.dest }}"
+
       loop:
-        - src: "{{ app_src }}/ansible.cfg"
-          dest: "{{ APP_DEST }}/ansible.cfg"
-        - src: "{{ app_src }}/Makefile"
-          dest: "{{ APP_DEST }}/Makefile"
+        - src:  "ansible.cfg"
+          dest: "ansible.cfg"
+        - src:  "Makefile"
+          dest: "Makefile"
 
     - name: Process template files
       ansible.builtin.template:
-        src: "{{ app_src }}/ansible/templates/Makefile_env.j2"
-        dest: "{{ APP_DEST }}/Makefile_env"
+        src: "{{ app_src }}/{{ item.src }}"
+        dest: "{{ app_home }}/{{ item.dest }}"
+
+      loop:
+        - src: "ansible/templates/Makefile_env.j2"
+          dest: "Makefile_env"
 
 
 #  Sample use:
