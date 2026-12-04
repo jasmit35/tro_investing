@@ -1,6 +1,6 @@
 [project]
 name = "tro_investing"
-version = "v26.1.0.0.4"
+version = "v26.1.0.0.5"
 description = "Load investing transactions into the TRO database"
 readme = "README.md"
 requires-python = ">=3.14,<3.15"

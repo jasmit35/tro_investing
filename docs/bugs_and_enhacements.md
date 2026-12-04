@@ -7,11 +7,11 @@
 * Add cleanup of old logs and reports to the project code and the Makefile.
 
 * Cut down the number of places needed to set the application version. (Currently at least 5)
-    - env
-    - version.py
+    - Makefile_env
     - pyproject.toml
-    - start_test_service.yaml
-    - start_prod_service.yaml
+    - ansible/playbooks/start_test_service.yaml
+    - ansible/playbooks/start_test_service.yaml
+    - src/tro_investing/python/services/version.py
 
 
 * Consolidate the three configuration files into one.
@@ -58,7 +58,7 @@
 ### 26.1.0.0.5
 
 ## Bugs
-* The "make clean" command is not working when you switch environments.
+* The make "clean" command is not working when you switch environments.
 
 ## Enhancements
 * Switch the execution interval and total times to be configurable in the .env file.

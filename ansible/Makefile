@@ -2,6 +2,8 @@
 #  Setup
 include Makefile_env
 
+.PHONY: *
+
 #-------------------------------------------------------------------------------
 
 format: ## Run ruff to format the code
@@ -27,9 +29,8 @@ integration-test: ## Run the integration test
 	uv run pytest \
 	tests/unit tests/integration
 
---------------------: ## ----------------------------------
+#--------------------: ## ----------------------------------
 
-.PHONY: build-image
 build-image: ## Build the Docker image
 	@echo "🚀  Building our docker image..."
 	@export DOCKER_BUILDKIT=1

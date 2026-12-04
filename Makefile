@@ -15,7 +15,7 @@ help:
 
 start-service: ## Start our service on the cluster
 	@echo "🚀  Starting the service ..."
-	@ansible-playbook ansible/playbooks/start_service.yaml
+	@ansible ansible/playbooks/start_service.yaml -i ${inventory}
 
 #========================================================================================================================
 #  This section is for handling the Python coding

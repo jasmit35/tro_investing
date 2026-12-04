@@ -1,0 +1,24 @@
+---
+
+- name: Start service
+  hosts: "{{ start_host }}"
+
+  tasks:
+
+    - name: Start the TRO Investing service on the swarm
+      community.docker.docker_swarm_service:
+        name: tro_investing
+        image: "jasmit/tro_investing:{{ app_version }}"
+        debug: true
+        mounts:
+          - source: "/mnt/nfs_storage/{{ environment }}/tro_investing/logs"
+            target: "/opt/app/tro_investing/logs"
+            type: bind
+          - source: "/mnt/nfs_storage/{{ environment }}/tro_investing/reports"
+            target: "/opt/app/tro_investing/reports"
+            type: bind
+          - source: "/mnt/nfs_storage/{{ environment }}/tro_investing/stage"
+            target: "/opt/app/tro_investing/stage"
+            type: bind
+
+...

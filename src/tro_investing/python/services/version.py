@@ -2,7 +2,7 @@
 version.py
 """
 
-__version__ = "v26.1.0.0.4"
+__version__ = "v26.1.0.0.5"
 
 
 def get_version() -> str:
