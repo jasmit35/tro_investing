@@ -1,7 +1,22 @@
 #  This file is used to set environment variables for the Makefile
 
 app_name = "tro_investing"
-app_version = "v26.1.0.0.4"
+app_version = "26.1.0.0.1"
+
+
+ifeq (${ENVIRONMENT},devl)
+	start_server=devl-swarm-manager-2
+	server_env=devl
+	image_version = "26.1.0.0.5"
+	run_interval = 5
+	run_duration = 15
+endif
+
+ifeq (${ENVIRONMENT},test)
+endif
+
+ifeq (${ENVIRONMENT},prod)
+endif
 
 #  Don't change these unless you know what you're doing
 app_home = "/opt/app/$(app_name)"

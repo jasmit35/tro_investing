@@ -1,4 +1,4 @@
-#  This file is used to set environment variables for the Makefile
+#  This file is used to set variables for the Makefile
 
 hosts = enki
 
@@ -6,4 +6,4 @@ app_home = "/opt/app/$(app_name)"
 app_name = "tro_investing"
 app_nfs_home = "/mnt/nfs_storage/$(ENVIRONMENT)/tro_investing"
 app_version = "26.1.0.0.5"
-inventory = "ansible/inventories/${ENVIRONMENT}"
+#  inventory = "ansible/inventories/${ENVIRONMENT}"

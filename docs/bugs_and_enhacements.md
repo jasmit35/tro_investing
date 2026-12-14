@@ -10,11 +10,10 @@
     - Makefile_env
     - pyproject.toml
     - ansible/playbooks/start_test_service.yaml
-    - ansible/playbooks/start_test_service.yaml
+    - ansible/playbooks/start_prod_service.yaml
     - src/tro_investing/python/services/version.py
 
 
-* Consolidate the three configuration files into one.
 
 
 ## Versions
@@ -48,7 +47,7 @@
 * Log a message if their are no new accounts, securities or categoris.
 
 
-### v26.1.0.0.4: (testing)
+### v26.1.0.0.4
 
 * Config.py needs to pull ENVIRONMENT before it can proceed to Pydantic configuration.
 * The bind mountpoints need to be consistent across all environments.
@@ -58,12 +57,16 @@
 ### 26.1.0.0.5
 
 ## Bugs
-* The make "clean" command is not working when you switch environments.
+
+[] The make "clean" command is not working when you switch environments.
+
 
 ## Enhancements
-* Switch the execution interval and total times to be configurable in the .env file.
-* Processing files in message on report... add 'on host <hostname>'
-* Add the VI packeage to the image.
-* Redesign how the service is configured (again). Pass the parameters from the Makefile/playbook so that they can be changed withour rebuilding the container.
-* Switch the execution interval and total times to be configurable in the .env file.
-* If the database connection fails, Bail out immediatly with a helpful message.
+
+[] Switch the execution interval and total times to be configurable in the .env file.
+
+[] Processing files in message on report... add 'on host <hostname>'
+
+[] Add the VI packeage to the image.
+
+[] If the database connection fails, Bail out immediatly with a helpful message.

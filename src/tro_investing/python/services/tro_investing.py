@@ -3,7 +3,7 @@ tro_investing.tro_investing.py
 
 """
 
-from datetime import datetime, timedelta
+from datetime import timedelta
 from pathlib import Path
 from time import sleep
 
@@ -25,73 +25,81 @@ class TroInvesting(StdApp):
     #  Dunder methods
 
     def __repr__(self) -> str:
-        return "TroInvesting)"
+        return "TroInvesting"
 
     def __str__(self) -> str:
         return "TroInvesting"
 
     # ------------------------------------------------------------------------------------------------------------------
+    """
+    This method uses the Python schedule module to run the main loop of the application. It checks for
+    new investing files to process at regular intervals, as specified by the RUN_INTERVAL environment variable.
+
+    The loop continues until the total run duration, specified by the RUN_DURATION environment variable, has elapsed.
+    """
+
     @function_logger
     def run(self) -> int:
-        run_time = datetime.now().strftime("%H:%M")
-        self._logger.info(f"run time : {run_time} - processing files\n")
+        self._logger.info("  Processing has started\n")
 
-        #  every 15 minutes for the next 24 hours process the stagged files
-        #  stop_time = timedelta(hours=24)
-        stop_time = timedelta(minutes=15)
-        #  every(15).minutes.until(stop_time).do(this_app.process_stagged_files)
-        every(5).minutes.until(stop_time).do(self.process_investing_file)
+        #  stop_time - the time at which the loop will stop running.
+        run_duration = self._settings.get("run_duration", "1440") #  default to 1440 minutes (24 hours) if not set
+        stop_time = timedelta(minutes=int(run_duration))
 
-        while True:
-            n = idle_seconds()  # seconds until the next job is due
+        #  every - how often to run the process_investing_file function.
+        run_interval = self._settings.get("run_interval", "60") #  default to 60 minutes if not set
+        every(int(run_interval)).minutes.until(stop_time).do(self.process_investing_file)
 
-            if n is None:  # no more jobs to run
-                self._logger.info("No more jobs to run. Exiting.\n")
-                break
+        #  wait 5 seconds before starting to allow any initial setup to complete.
+        delay = 1
 
-            if n > 0:
-                sleep(n)  # sleep until the next job is due
-                self._logger.info("Running pending jobs...\n")
-                run_pending()
+        while delay:
+            sleep(delay)  # sleep until the next processing is due
 
+            self._logger.info("  Checking for new files...\n")
+            run_pending()
+
+            delay = idle_seconds()  # seconds until the next cycle is due
+
+        self._logger.info("  Run duration has elapsed. Exiting.\n")
         return 0
 
     # ------------------------------------------------------------------------------------------------------------------
     @function_logger
     def process_investing_file(self) -> int:
-
+        #  Search for investing files to process. If none are found, log a message and return.
         file_list = self.search_for_investing_files()
-
         if len(file_list) == 0:
-            run_time = datetime.now().strftime("%H:%M")
-            self._logger.info(f"run time : {run_time} - no files to process\n")
-            rc = 0
+            self._logger.info("No files to process.\n")
+            return 0
 
-        else:
-            file = file_list[0]
-            report_dir_path = Path.cwd() / "reports"
-            output_report = StdReport(self._app_name, self._version, report_dir_path)
-            output_report.print_header()
-            output_report.report(f"\nProcessing file {file}\n")
+        #  Create a report file to log the processing of the investing file.
+        report_dir_path = Path.cwd() / "reports"
+        output_report = StdReport(self._app_name, self._version, report_dir_path)
+        output_report.print_header()
 
-            database_connection = get_database_connection(
-                self._settings.host,
-                self._settings.port,
-                self._settings.db_name,
-                self._settings.db_user,
-                self._settings.db_password,
-            )
+        #  Create a database connection using the settings from the app's configuration.
+        database_connection = get_database_connection(
+            self._settings["db_host"],
+            self._settings["db_port"],
+            self._settings["db_name"],
+            self._settings["db_user"],
+            self._settings["db_password"],
+        )
 
-            invest_trans_processor = InvestingTransactionsProcessor(output_report, database_connection, file)
+        file = file_list[0]
+        output_report.report(f"\nProcessing file {file}\n")
 
-            rc = invest_trans_processor.process_file()
+        invest_trans_processor = InvestingTransactionsProcessor(output_report, database_connection, file)
 
-            #  Rename the processed file to have a .bkp suffix so it is not processed again.
-            new_file_path = f"{file}.bkp"
-            file.rename(new_file_path)
+        rc = invest_trans_processor.process_file()
 
-            output_report.print_footer(rc)
-            del output_report  #  close the report file
+        #  Rename the processed file to have a .bkp suffix so it is not processed again.
+        new_file_path = f"{file}.bkp"
+        file.rename(new_file_path)
+
+        output_report.print_footer(rc)
+        del output_report  #  close the report file
 
         return rc
 

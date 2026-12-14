@@ -7,8 +7,9 @@ Use the cofiuration file to set up the app's configuration, including database c
 from os import environ
 from pathlib import Path
 
-from fire_starter import function_logger
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from fire_starter import function_logger
 
 #  from python.services.std_dbconn import DatabaseConnection
 
@@ -17,7 +18,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 @function_logger
 def configure_app(app) -> None:
     #  Determine the config file path based on the app's environment and log it.
-    app._environment = environ.get("ENVIRONMENT", "prod")
+    app._environment = environ.get("ENVIRONMENT", "unknown")
     config_dir = Path.cwd() / "etc"
     config_file_path = config_dir / f"{app._environment}.env"
     app._logger.debug(f"config file path is {config_file_path}\n")
@@ -34,30 +35,26 @@ def configure_app(app) -> None:
 
     # Use Pydantic's BaseSettings to load the config file and update the app's config with those values.
     class All_Settings(BaseSettings):
-        model_config = SettingsConfigDict(env_file=(config_file_path))
+        model_config = SettingsConfigDict(env_file=(config_file_path), extra="ignore")
 
+        #  Database connection settings
+        db_host: str = "localhost"
+        db_port: int = 5432
         db_name: str = "unknown"
         db_user: str = "unknown"
         db_password: str = "unknown"
 
-        host: str = "localhost"
-        port: int = 5432
+        #  Application processing settings
+        log_level: str ="info"
+        run_interval: int = 60
+        run_duration: int = 1440
 
-        log_level: str = "info"
 
     #  Load the config file and update the app's config with the values from the file
-    app._settings = All_Settings()
-    app._logger.debug(f"settings model dump is {app._settings.model_dump()}\n")
+    app._settings = All_Settings().model_dump()
+    app._logger.debug(f"{app._settings=}\n")
 
-    #      app._database_connection = DatabaseConnection(
-    #          database=app._settings.db_name,
-    #          user_id=app._settings.db_user,
-    #          password=app._settings.db_password,
-    #          host=app._settings.host,
-    #          port=app._settings.port,
-    #      )
-
-    app._logger.level = app._settings.log_level
+    app._logger.level = app._settings["log_level"]
 
 
 # ----------------------------------------------------------------------------------------------------------------------

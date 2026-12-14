@@ -16,4 +16,5 @@ if __name__ == "__main__":
         this_app._logger.error(f"Uncaught exception while running app: {e}")
         print_exc()
 
-    exit(return_code)
+    finally:
+        exit(return_code)

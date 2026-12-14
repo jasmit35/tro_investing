@@ -5,19 +5,7 @@
 Follow the instructions in the Workflow User's Guide.
 
 
-## Deployment to Test
-
-### Make sure all changes have been commited to git, both local and github.
-
-```
-cd /Users/jeff/devl/other_computer_projects/tro_investing
-git status
-
-On branch feature/v26.1.0.0
-Your branch is up to date with 'github/feature/v26.1.0.0'.
-
-nothing to commit, working tree clean
-```
+## Initial Test setup.
 
 ### Prep the cluster
 
@@ -35,8 +23,6 @@ Check that a version of the container is not already running.
 ```
 ./bin/doc_rm_all.sh
 ./bin/doc_ls_all.sh
-exit
-```
 
 ### Prep the database
 
@@ -70,6 +56,23 @@ psql -h meraki -U tro -d test
  tro    | transactions    | table | tro
 (7 rows)
 ```
+nothing to commit, working tree clean
+```
+exit
+```
+
+## Deployment to Test
+
+Make sure all changes have been commited to git, both local and github.
+
+```
+cd /Users/jeff/devl/other_computer_projects/tro_investing
+git status
+
+On branch feature/v26.1.0.0
+Your branch is up to date with 'github/feature/v26.1.0.0'.
+
+
 
 ### Prep NFSStorage
 
@@ -88,9 +91,8 @@ cd /Users/jeff/devl/other_computer_projects/tro_investing
 vi Makefile_env
 vi src/tro_investing/python/services/version.py
 vi pyproject.toml
-vi ansible/playbooks/start_test_service.yaml
-vi ansible/playbooks/start_prod_service.yaml
 ```
+
 ### Check the image
 
 Make sure the desired version of the image is available on Docker Hub.
@@ -103,6 +105,11 @@ make build-image
 ```
 
 Use DD to push the image to Docker Hub.
+
+
+
+# jasmit is here! 12/11/26
+
 
 
 ### Prep ansible

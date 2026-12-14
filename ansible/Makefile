@@ -6,42 +6,12 @@ include Makefile_env
 
 #-------------------------------------------------------------------------------
 
-format: ## Run ruff to format the code
-	uv run ruff format
-
-#-------------------------------------------------------------------------------
-
 lint: ## Run ruff to lint the code
 	uv run ruff check src tests
 	uv run ruff format --check src tests
 	uv run mypy src/
 
-#-------------------------------------------------------------------------------
-
-unit-test: ## Run the unit test
-	@echo "🚀 Testing code..."
-	uv run pytest --cov=my_package \
-	--cov-report=term-missing tests/unit
-
-#-------------------------------------------------------------------------------
-
-integration-test: ## Run the integration test
-	uv run pytest \
-	tests/unit tests/integration
-
 #--------------------: ## ----------------------------------
-
-build-image: ## Build the Docker image
-	@echo "🚀  Building our docker image..."
-	@export DOCKER_BUILDKIT=1
-	#  docker image build --no-cache -t jasmit/$(app_name):$(app_version) .
-	docker image build -t jasmit/$(app_name):$(app_version) .
-	#  @echo "🚀  Running docker scout quickview..."
-	#  @docker scout quickview
-	#  @echo "🚀  Running docker scout cves..."
-	#  @docker scout cves local://jasmit/${app_name}:$(app_version)
-
-#-------------------------------------------------------------------------------
 
 .PHONY: clean
 clean: ## Clean up from the last app run before the next
@@ -52,12 +22,17 @@ clean: ## Clean up from the last app run before the next
 #  @rm src/${app_name}/reports/*.rpt
 #  @mv src/${app_name)/stage/*.xlsx.bkp src/${app_name)/stage/*.xlsx
 
-#-------------------------------------------------------------------------------
+#--------------------: ## ----------------------------------
 
 .PHONY: start-service
 start-service: ## Start a service on the swarm cluster using the image
 	@echo "🚀  Starting the service ..."
-	ansible-playbook playbooks/start_$(ENVIRONMENT)_service.yaml
+	ansible-playbook playbooks/start_service.yaml \
+	-e START_SERVER=${start_server} \
+	-e SERVER_ENV=${server_env} \
+	-e IMAGE_VERSION=${image_version} \
+	-e RUN_INTERVAL=${run_interval} \
+	-e RUN_DURATION=${run_duration}
 
 --------------------: ## ----------------------------------
 
@@ -107,16 +82,6 @@ docs: ## Build and serve the documentation
 	@pandoc --toc=true -o '/Volumes/SharedSpace/Users/jeff/Project Documentation/Active/TROLoad System Guide.pdf' 'docs/TROLoad System Guide.md'
 	@pandoc --toc=true -o "/Volumes/SharedSpace/Users/jeff/Project Documentation/Active/TROLoad User's Guide.pdf" "docs/TROLoad User's Guide.md"
 	@uv run mkdocs serve
-
-.PHONY: dr-get-ip
-dr-get-ip:
-	@echo "🚀  Cionnecting to running docker container..."
-	@docker inspect --format '{{ .NetworkSettings.IPAddress }}' jasmit/troloadtrans:latest
-
-.PHONY: dr-status
-dr-status:
-	@echo "🚀  Checking the status of all docker containers..."
-	@docker ps --all
 
 .PHONY: dr-push-image
 dr-push-image:

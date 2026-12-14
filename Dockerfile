@@ -9,11 +9,10 @@
 FROM python:3.14-slim AS builder
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
-
 WORKDIR /app
 
 COPY pyproject.toml README.md ./
-COPY fire_starter /app/fire_starter
+COPY src/fire_starter /app/fire_starter
 RUN uv sync
 
 ##  Add additional software and upgrade all to current
@@ -60,5 +59,5 @@ USER appowner
 ENV ENVIRONMENT="test"
 ENV PATH="${APP_HOME}/.venv/bin:${PATH}"
 ENV PYTHONPATH="${APP_HOME}"
-ENTRYPOINT [ "uv", "run", "python/main.py"]
-#  CMD ["sleep", "3600"]
+#  ENTRYPOINT [ "uv", "run", "python/main.py"]
+CMD ["sleep", "3600"]
