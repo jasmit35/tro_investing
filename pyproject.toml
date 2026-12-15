@@ -6,7 +6,6 @@ readme = "README.md"
 requires-python = ">=3.14,<3.15"
 dependencies = [
     "datetime>=6.0",
-    "fire-starter>=26.1.0.0.3",
     "openpyxl>=3.1.5",
     "pandas>=3.0.3",
     "pandas-stubs>=3.0.5.260730",
@@ -44,7 +43,7 @@ testpaths = ["test"]
 addopts = "-v --tb=short"
 
 [tool.uv.sources]
-fire-starter = { path = "./fire_starter" }
+fire-starter = { path = "./fire_starter/src" }
 
 [dependency-groups]
 dev = [

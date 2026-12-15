@@ -5,7 +5,7 @@
 Follow the instructions in the Workflow User's Guide.
 
 
-## Initial Test setup.
+## Initial Test setup
 
 ### Prep the cluster
 
@@ -23,6 +23,7 @@ Check that a version of the container is not already running.
 ```
 ./bin/doc_rm_all.sh
 ./bin/doc_ls_all.sh
+```
 
 ### Prep the database
 
@@ -34,7 +35,7 @@ psql -h meraki -d test -U tro
 ```
 [Re]Create the new tables.
 
-```
+```bash
 cd /Users/jeff/devl/other_computer_projects/tro/src/models/ddl
 psql -h meraki -U tro -d test
 \i accounts.sql
@@ -44,7 +45,9 @@ psql -h meraki -U tro -d test
 \i invest_trans.sql
 
 \dt tro.*
-            List of relations
+```
+```
+         List of relations
  Schema |      Name       | Type  | Owner
 --------+-----------------+-------+-------
  tro    | accounts        | table | tro
@@ -56,12 +59,27 @@ psql -h meraki -U tro -d test
  tro    | transactions    | table | tro
 (7 rows)
 ```
-nothing to commit, working tree clean
+
+### Prep the NFSStorage
+
+Remove any old files before we start testing
+
 ```
-exit
+cd /Users/jeff/devl/other_computer_projects/tro_investing
+export ENVIRONMENT=test
+make clean
 ```
 
 ## Deployment to Test
+
+Double check version number settings
+
+```bash
+cd /Users/jeff/devl/other_computer_projects/tro_investing
+vi Makefile_env
+vi src/tro_investing/python/services/version.py
+vi pyproject.toml
+```
 
 Make sure all changes have been commited to git, both local and github.
 
@@ -71,45 +89,22 @@ git status
 
 On branch feature/v26.1.0.0
 Your branch is up to date with 'github/feature/v26.1.0.0'.
-
-
-
-### Prep NFSStorage
-
-Remove any old files before we start testing
-
-```
-export ENVIRONMENT=test
-cd /Users/jeff/devl/other_computer_projects/tro_investing
-make clean
 ```
 
-### Double check version number settings
-
-```bash
-cd /Users/jeff/devl/other_computer_projects/tro_investing
-vi Makefile_env
-vi src/tro_investing/python/services/version.py
-vi pyproject.toml
-```
-
-### Check the image
-
-Make sure the desired version of the image is available on Docker Hub.
-
-* Start Docker Desktop.
-* If the desired version is available, skip to the next step
+Check the Dockerfile to insure it has the correct image version.
+Rebuild the image.
 
 ```
 make build-image
 ```
 
-Use DD to push the image to Docker Hub.
+Make sure the desired version of the image is available on Docker Hub.
+
+* Start Docker Desktop.
+* Use the option to push the image.
 
 
-
-# jasmit is here! 12/11/26
-
+# jasmit is here! 12/13/26
 
 
 ### Prep ansible

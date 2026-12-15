@@ -8,8 +8,7 @@
     - name: Start the TRO Investing service on the swarm
       community.docker.docker_swarm_service:
         name: tro_investing
-        image: "jasmit/tro_investing:{{ IMAGE_VERSION }}"
-        env_files: "../etc/{{ SERVER_ENV }}.env"
+        image: "jasmit/tro_investing:{{ APP_VERSION }}"
         debug: true
         mounts:
           - source: "/mnt/nfs_storage/{{ SERVER_ENV }}/tro_investing/logs"

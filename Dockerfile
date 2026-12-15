@@ -12,7 +12,6 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 WORKDIR /app
 
 COPY pyproject.toml README.md ./
-COPY src/fire_starter /app/fire_starter
 RUN uv sync
 
 ##  Add additional software and upgrade all to current
@@ -42,6 +41,7 @@ RUN ln -sf /usr/share/zoneinfo/America/Chicago /etc/localtime && \
 WORKDIR ${APP_HOME}
 COPY --from=builder /app .
 COPY src/tro_investing .
+COPY src/fire_starter/python ./fire_starter
 
 ##  Application userid
 RUN groupadd -g 20000 appgroup && \
@@ -59,5 +59,5 @@ USER appowner
 ENV ENVIRONMENT="test"
 ENV PATH="${APP_HOME}/.venv/bin:${PATH}"
 ENV PYTHONPATH="${APP_HOME}"
-#  ENTRYPOINT [ "uv", "run", "python/main.py"]
-CMD ["sleep", "3600"]
+ENTRYPOINT [ "uv", "run", "python/main.py"]
+#  CMD ["sleep", "3600"]

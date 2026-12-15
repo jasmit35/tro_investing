@@ -1,4 +1,4 @@
-# TRO Banking - User's Guide
+# TRO Investing - User\'s Guide
 
 This application is currently designed to pick up any spreadsheets (files with a \*.xslx extension) from the stage directory. It will pickup and process multiple files. The files are renamed with a .bkp extension after processing. (The stage directory can be overridden by setting a parameter in the configuration file.)
 
