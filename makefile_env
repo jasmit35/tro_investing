@@ -13,9 +13,9 @@ endif
 
 
 ifeq (${ENVIRONMENT},test)
-	start_server=test-swarm-manager-2
-	server_env=test
-	app_version = "v26.1.0.0.5"
+	start_server = test-swarm-manager-2
+	server_env   = test
+	app_version  = v26.1.0.0.5
 endif
 
 

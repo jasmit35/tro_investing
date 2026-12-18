@@ -13,8 +13,8 @@ class StdReport:
         self._version = version
         self._rpt_dir = rpt_dir
 
-        rpt_file_path = Path(self._rpt_dir) / f"{self._app_name}_{datetime.now().strftime('%Y_%m_%d_%H_%M')}.rpt"
-        self._file = open(rpt_file_path, "w")  # noqa: SIM115
+        rpt_file_path = Path(self._rpt_dir) / f"{self._app_name}_{datetime.now().strftime('%Y_%m_%d')}.rpt"
+        self._file = open(rpt_file_path, "a")  # noqa: SIM115
 
     # -----------------------------------------------------------------------------------------------
     def __str__(self):

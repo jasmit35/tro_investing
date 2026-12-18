@@ -20,5 +20,6 @@
           - source: "/mnt/nfs_storage/{{ SERVER_ENV }}/tro_investing/stage"
             target: "/opt/app/tro_investing/stage"
             type: bind
+        hosts: meraki=192.168.1.35
 
 ...

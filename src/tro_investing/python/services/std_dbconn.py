@@ -33,7 +33,7 @@ class DatabaseConnection:
 """
 
 
-def get_database_connection(host_name, host_port, database, username, password):
+def get_database_connection(host_name, host_port, database, username, password) -> connect:
     connstr = f"host={host_name} port={host_port} dbname={database} user={username} password={password}"
     connection = None
     try:

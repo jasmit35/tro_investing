@@ -16,22 +16,22 @@ from fire_starter import function_logger
 
 # ----------------------------------------------------------------------------------------------------------------------
 @function_logger
-def configure_app(app) -> None:
+def configure_app(app) -> int:
     #  Determine the config file path based on the app's environment and log it.
     app._environment = environ.get("ENVIRONMENT", "unknown")
-    config_dir = Path.cwd() / "etc"
-    config_file_path = config_dir / f"{app._environment}.env"
-    app._logger.debug(f"config file path is {config_file_path}\n")
 
     #  If the config file does not exist or is not a file, log a warning and return.
     #  The app will use the default values in this case.
+    config_file_path = Path.cwd() / "etc" / f"{app._environment}.env"
+    app._logger.debug(f"  {config_file_path=}\n")
+
     if not config_file_path.exists():
         app._logger.warning(f"Configuration file {config_file_path} does not exist. Using defaults.\n")
-        return
+        return 86
 
     if not config_file_path.is_file():
         app._logger.warning(f"Configuration file {config_file_path} is not a file. Using defaults.\n")
-        return
+        return 86
 
     # Use Pydantic's BaseSettings to load the config file and update the app's config with those values.
     class All_Settings(BaseSettings):
@@ -45,16 +45,16 @@ def configure_app(app) -> None:
         db_password: str = "unknown"
 
         #  Application processing settings
-        log_level: str ="info"
+        log_level: str = "info"
         run_interval: int = 60
         run_duration: int = 1440
 
-
-    #  Load the config file and update the app's config with the values from the file
+    #  Load the config file and update the app's settings with the values from the file
     app._settings = All_Settings().model_dump()
+    app._logger.level = app._settings["log_level"]
     app._logger.debug(f"{app._settings=}\n")
 
-    app._logger.level = app._settings["log_level"]
+    return 0
 
 
 # ----------------------------------------------------------------------------------------------------------------------

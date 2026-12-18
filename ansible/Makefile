@@ -13,17 +13,6 @@ lint: ## Run ruff to lint the code
 
 #--------------------: ## ----------------------------------
 
-.PHONY: clean
-clean: ## Clean up from the last app run before the next
-	- rm /mnt/nfs_storage/${ENVIRONMENT}/tro_investing/logs/*.log
-#
-	- rm /mnt/nfs_storage/${ENVIRONMENT}/tro_investing/reports/*.rpt
-#  @rm src/${app_name}/logs/*.log
-#  @rm src/${app_name}/reports/*.rpt
-#  @mv src/${app_name)/stage/*.xlsx.bkp src/${app_name)/stage/*.xlsx
-
-#--------------------: ## ----------------------------------
-
 .PHONY: start-service
 start-service: ## Start a service on the swarm cluster using the image
 	@echo "🚀  Starting the service ..."
@@ -49,17 +38,6 @@ install: ## Install the virtual environment and install the pre-commit hooks
 	@echo "🚀 Creating virtual environment using uv"
 	@uv sync
 	@uv run pre-commit install
-
-.PHONY: check
-check: ## Run code quality tools.
-	@echo "🚀 Checking lock file consistency with 'pyproject.toml'"
-	@uv sync --locked
-	@echo "🚀 Linting code: Running pre-commit"
-	@uv run pre-commit run -a
-	@echo "🚀 Static type checking: Running mypy"
-	@uv run mypy
-	@echo "🚀 Checking for obsolete dependencies: Running deptry"
-	@uv run deptry .
 
 .PHONY: test
 test: ## Test the code with pytest

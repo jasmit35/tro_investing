@@ -25,7 +25,7 @@ code-format: ## Run ruff to format the code
 	uv run ruff format
 
 code-fix: ## Run ruff to fix code, deptry to find obsolete dependencies
-	@echo "🚀 Using ruff to fixup any errors
+	@echo "🚀 Using ruff to fixup any errors"
 	uv run ruff check --fix
 	@echo "🚀 Checking for obsolete dependencies using deptry"
 	@uv run deptry .
@@ -59,25 +59,24 @@ test-coverage: ## Run the cpverage test
 build-image: ## Build the Docker image
 	@echo "🚀  Building our docker image..."
 	@export DOCKER_BUILDKIT=1
-	#  docker image build --no-cache -t jasmit/$(app_name):$(app_version) .
-	docker image build -t jasmit/$(app_name):$(app_version) .
+	@export ENVIRONMENT=${srver_env}
+	#  docker image build --no-cache -t jasmit/${app_name}:${app_version} .
+	docker image build -t jasmit/${app_name}:${app_version} .
 	#  @echo "🚀  Running docker scout quickview..."
 	#  @docker scout quickview
 	#  @echo "🚀  Running docker scout cves..."
-	#  @docker scout cves local://jasmit/${app_name}:$(app_version)
+	#  @docker scout cves local://jasmit/${app_name}:${app_version}
 
 
 clean: ## Clean up from the last app run before the next
 	- rm /mnt/nfs_storage/${ENVIRONMENT}/tro_investing/logs/*.log
-#
 	- rm /mnt/nfs_storage/${ENVIRONMENT}/tro_investing/reports/*.rpt
-#  @rm src/${app_name}/logs/*.log
-#  @rm src/${app_name}/reports/*.rpt
-#  @mv src/${app_name)/stage/*.xlsx.bkp src/${app_name)/stage/*.xlsx
+	#  @rm src/${app_name}/reports/*.rpt
+	#  @mv src/${app_name}/stage/*.xlsx.bkp src/${app_name}/stage/*.xlsx
 
 
-start-service: ## Start a service on the swarm cluster using the image
-	@echo "🚀  Starting the service ..."
+start-service: ## Start a service on the swarm cluster using our image
+	@echo "🚀  Using Ansible to start service..."
 	ansible-playbook ansible/playbooks/start_service.yaml \
 	-e START_SERVER=${start_server} \
 	-e SERVER_ENV=${server_env} \

@@ -1,7 +1,0 @@
-#!/bin/bash
-
-echo "Performing rsync to update python directory."
-#  rsync -avh /Users/jeff/devl/other_computer_projects/fire_starter/src/fire_starter/python/  /Users/jeff/devl/other_computer_projects/tro_investing/src/fire_starter/python/
-rsync -avh /Users/jeff/devl/other_computer_projects/fire_starter/src/fire_starter/python/ .
-
-exit 0

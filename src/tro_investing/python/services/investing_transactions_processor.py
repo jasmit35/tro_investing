@@ -13,7 +13,7 @@ from typing import Any
 
 import pandas as pd
 from psycopg import connect
-from python.models.database.accounts import Accounts
+from python.models.database.accounts import Account, AccountsTable
 from python.models.database.categories import Categories
 from python.models.database.invest_trans import InvestTran, InvestTrans
 from python.models.database.securites import Securities
@@ -23,19 +23,24 @@ from fire_starter import function_logger
 
 # ======================================================================
 class InvestingTransactionsProcessor:
-    def __init__(self, report: Any, db_conn: connect, file_path: Any) -> None:
+    def __init__(self,
+        report: Any,
+        db_conn: connect,
+        file_path: Any
+        ) -> None:
         self._report = report
-        self._logger = getLogger()
-        self._logger.info(f"Begin 'InvestingTransactionsProcessor.__init__({file_path=})")
-        self._db_conn: connect = db_conn
+        self._db_conn = db_conn
         self._file_path = file_path
 
-        self._accounts = Accounts(self._db_conn)
+        self._logger = getLogger()
+        #  self._logger.info(f"Begin 'InvestingTransactionsProcessor.__init__({file_path=})")
+
+        self._accounts = AccountsTable(self._db_conn)
         self._invest_trans = InvestTrans(self._db_conn)
         self._categories = Categories(self._db_conn)
         self._securities = Securities(self._db_conn)
 
-        self._logger.info("End   'InvestingTransactionsProcessor.__init__()")
+        #  self._logger.info("End   'InvestingTransactionsProcessor.__init__()")
 
     # ------------------------------------------------------------------------------------------------------------------
     #  Dunder methods
@@ -49,12 +54,13 @@ class InvestingTransactionsProcessor:
     def check_for_new_stuff(self, dataframe):
         #  Check for any new accounts and add them to the database
         new_account_names = self._accounts.check_for_new_accounts(dataframe)
-        if not new_account_names:
+        if new_account_names.count == 0:
             self._logger.info("No new accounts were found")
         else:
             self.report("\n\n    The following new accounts have been added:\n")
             for account_name in new_account_names:
                 self.report(f"      {account_name}\n")
+                self._accounts.insert(Account(account_name=account_name, account_type="Unknown"))
 
         #  Check for any new securities and add them to the database
         new_security_names = self._securities.check_for_new_securities(dataframe)
@@ -80,15 +86,16 @@ class InvestingTransactionsProcessor:
         """
         Process the transactions in the Excel file.
         """
+        #  Excel no, pandas yes
+        new_file_path = Path(self._file_path)
+        pd.set_option("future.no_silent_downcasting", True)
+        dataframe = pd.read_excel(new_file_path, engine="openpyxl", header=4)
+
         #  Determine the date range the transactions are for.
         start_date, end_date = self.extract_date_range()
 
         #  Delete the existing transactions for that date range.
         self._invest_trans.delete_range(start_date, end_date)
-
-        #  Load data into pandas dataframe
-        pd.set_option("future.no_silent_downcasting", True)
-        dataframe = pd.read_excel(self._file_path, engine="openpyxl", header=4)
 
         #  Use pandas to clean the data before processing
         dataframe = self.massage_data(dataframe)
@@ -197,7 +204,7 @@ class InvestingTransactionsProcessor:
             nt = InvestTran()
 
             #  Get the values for the foreign keys
-            nt.account_fk = self._accounts.get_by_name(row.Account, False)._account_id
+            nt.account_fk = self._accounts.select_by_name(row.Account)._account_id
             nt.security_fk = self._securities.get_by_name(row.Security, False)._security_id
             nt.category_fk = self._categories.get_by_name(row.Category, False)._category_id
 

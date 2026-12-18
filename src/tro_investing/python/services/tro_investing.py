@@ -43,11 +43,11 @@ class TroInvesting(StdApp):
         self._logger.info("  Processing has started\n")
 
         #  stop_time - the time at which the loop will stop running.
-        run_duration = self._settings.get("run_duration", "1440") #  default to 1440 minutes (24 hours) if not set
+        run_duration = self._settings.get("run_duration", "1440")  #  default to 1440 minutes (24 hours) if not set
         stop_time = timedelta(minutes=int(run_duration))
 
         #  every - how often to run the process_investing_file function.
-        run_interval = self._settings.get("run_interval", "60") #  default to 60 minutes if not set
+        run_interval = self._settings.get("run_interval", "60")  #  default to 60 minutes if not set
         every(int(run_interval)).minutes.until(stop_time).do(self.process_investing_file)
 
         #  wait 5 seconds before starting to allow any initial setup to complete.
@@ -62,6 +62,7 @@ class TroInvesting(StdApp):
             delay = idle_seconds()  # seconds until the next cycle is due
 
         self._logger.info("  Run duration has elapsed. Exiting.\n")
+
         return 0
 
     # ------------------------------------------------------------------------------------------------------------------
@@ -74,23 +75,27 @@ class TroInvesting(StdApp):
             return 0
 
         #  Create a report file to log the processing of the investing file.
-        report_dir_path = Path.cwd() / "reports"
-        output_report = StdReport(self._app_name, self._version, report_dir_path)
-        output_report.print_header()
+        report = StdReport(self._app_name, self._version, Path.cwd() / "reports")
+        report.print_header()
 
         #  Create a database connection using the settings from the app's configuration.
-        database_connection = get_database_connection(
-            self._settings["db_host"],
-            self._settings["db_port"],
-            self._settings["db_name"],
-            self._settings["db_user"],
-            self._settings["db_password"],
-        )
+        try:
+            database_connection = get_database_connection(
+                self._settings["db_host"],
+                self._settings["db_port"],
+                self._settings["db_name"],
+                self._settings["db_user"],
+                self._settings["db_password"],
+            )
+        except Exception as e:
+            #  self._logger.error(f"Error occurred while connecting to database: {e}")
+            self._logger.exception(e)
+            raise
 
         file = file_list[0]
-        output_report.report(f"\nProcessing file {file}\n")
+        report.report(f"\nProcessing file {file}\n")
 
-        invest_trans_processor = InvestingTransactionsProcessor(output_report, database_connection, file)
+        invest_trans_processor = InvestingTransactionsProcessor(report, database_connection, file)
 
         rc = invest_trans_processor.process_file()
 
@@ -98,8 +103,8 @@ class TroInvesting(StdApp):
         new_file_path = f"{file}.bkp"
         file.rename(new_file_path)
 
-        output_report.print_footer(rc)
-        del output_report  #  close the report file
+        report.print_footer(0)
+        del report  #  close the report file
 
         return rc
 
